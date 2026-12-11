@@ -1,20 +1,10 @@
-<<<<<<< Updated upstream
-import json
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session
-from utils.decorators import org_admin_required, approved_org_required
-from services.org_service import OrgService
-from services.order_service import OrderService
-from models import User, Organization, Product, Announcement, PageView, Order
-=======
-from    extensions              import db
-from    models                  import User, Product, Announcement, PageView, Order, OrgMembership
 import  json
 from    flask                   import Blueprint, render_template, request, redirect, url_for, flash, session
-from    utils.decorators        import org_admin_required
+from    utils.decorators        import org_admin_required, approved_org_required
 from    services.org_service    import OrgService
 from    services.order_service  import OrderService
-from    models                  import User, Product, Announcement, PageView, Order
->>>>>>> Stashed changes
+from    extensions              import db
+from    models                  import User, Organization, Product, Announcement, PageView, Order, OrgMembership
 
 dashboard_bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
 
@@ -26,20 +16,14 @@ def index():
         return redirect(url_for('dashboard.setup_org'))
 
     org = user.organization
-<<<<<<< Updated upstream
     if not org.is_approved:
         return render_template("dashboard/approval_status.html", org=org)
-
-    # Get some quick stats for the overview
-    total_announcements = len([a for a in org.announcements if a.is_approved])
-=======
 
     pending_members = []
     if org.category == 'extra-curricular':
         pending_members = OrgMembership.query.filter_by(org_id=org.id, status='pending').order_by(OrgMembership.joined_at.desc()).all()
 
-    total_announcements = len(org.announcements)
->>>>>>> Stashed changes
+    total_announcements = len([a for a in org.announcements if a.is_approved])
     total_merch = len(org.products)
     total_views = PageView.query.filter_by(org_id=org.id).count()
 
@@ -251,19 +235,16 @@ def edit_merch(product_id):
 def orders():
     user = User.query.get(session["user_id"])
     
-    # Safety check in case the org profile isn't set up yet
     if not user.organization:
         return redirect(url_for('dashboard.setup_org'))
         
     current_org_id = user.organization.id
     
-    # Active orders (anything not completed)
     active_orders = Order.query.filter(
         Order.org_id == current_org_id, 
         Order.status != 'Completed'
     ).order_by(Order.created_at.desc()).all()
     
-    # Completed orders (History)
     completed_orders = Order.query.filter(
         Order.org_id == current_org_id, 
         Order.status == 'Completed'
@@ -295,17 +276,8 @@ def delete_merch(product_id):
         flash("Merch deleted.")
     return redirect(url_for('dashboard.merch'))
 
-@dashboard_bp.app_context_processor
-def inject_pending_orders():
-    if session.get('role') == 'org_admin' and 'user_id' in session:
-        user = User.query.get(session['user_id'])
-        if user and user.organization and user.organization.is_approved:
-            count = Order.query.filter_by(org_id=user.organization.id, status='Pending').count()
-            return dict(pending_orders_count=count)
-    return dict(pending_orders_count=0)
-
 @dashboard_bp.route("/members")
-@org_admin_required
+@approved_org_required
 def members():
     user = User.query.get(session["user_id"])
     if not user.organization:
@@ -323,7 +295,7 @@ def members():
     )
 
 @dashboard_bp.route("/members/<int:membership_id>/<action>", methods=["POST"])
-@org_admin_required
+@approved_org_required
 def update_membership(membership_id, action):
     user = User.query.get(session["user_id"])
     membership = OrgMembership.query.filter_by(id=membership_id, org_id=user.organization.id).first_or_404()
@@ -342,7 +314,7 @@ def update_membership(membership_id, action):
 def inject_pending_counts():
     if session.get('role') == 'org_admin' and 'user_id' in session:
         user = User.query.get(session['user_id'])
-        if user and user.organization:
+        if user and user.organization and user.organization.is_approved:
             orders_count = Order.query.filter_by(org_id=user.organization.id, status='Pending').count()
             members_count = OrgMembership.query.filter_by(org_id=user.organization.id, status='pending').count()
             return dict(pending_orders_count=orders_count, pending_members_count=members_count)

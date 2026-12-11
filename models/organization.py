@@ -37,9 +37,6 @@ class Organization(db.Model):
     reviewer = db.relationship('User', foreign_keys=[reviewed_by])
     announcements = db.relationship('Announcement', backref='organization', lazy=True, cascade="all, delete-orphan")
     products = db.relationship('Product', backref='organization', lazy=True, cascade="all, delete-orphan")
-    
-    announcements = db.relationship('Announcement', backref='organization', lazy=True, cascade="all, delete-orphan")
-    products = db.relationship('Product', backref='organization', lazy=True, cascade="all, delete-orphan")
     memberships = db.relationship('OrgMembership', backref='organization', lazy=True, cascade="all, delete-orphan")
 
 

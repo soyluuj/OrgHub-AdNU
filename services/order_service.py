@@ -42,17 +42,17 @@ class OrderService:
 
         items_by_org = defaultdict(list)
 
-# this one validates stock aand groups the products based on organizatin
+# this one validates stock aand groups the products based on organizatin           
         for prod_id_str, qty in cart.items():
             product = Product.query.get(int(prod_id_str))
-            if not product:
-                return False, "One of the items in your cart no longer exists."
+            if not product or not product.organization or not product.organization.is_approved:
+                return False, "One of the items in your cart is unavailable or from an inactive organization."
             if qty <= 0:
                 return False, f"Invalid quantity for {product.name}."
             if product.stock < qty:
                 return False, f"Insufficient stock for {product.name} (Only {product.stock} left)."
             items_by_org[product.org_id].append((product, qty))
-            
+
 # this createss an order per org
         try:
             for org_id, org_items in items_by_org.items():

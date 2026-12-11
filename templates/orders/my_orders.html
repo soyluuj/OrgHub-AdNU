@@ -32,7 +32,6 @@
                                 <strong>{{ item.quantity }}x</strong> {{ item.product.name }} — ₱{{ "%.2f"|format(item.price_at_time) }} each 
                                 <strong>(₱{{ "%.2f"|format(item.price_at_time * item.quantity) }})</strong>
                             </span>
-                            <span>₱{{ "%.2f"|format(item.price_at_time) }}</span>
                         </div>
                     {% endfor %}
                 </div>

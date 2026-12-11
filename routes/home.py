@@ -1,13 +1,8 @@
 import json
-<<<<<<< Updated upstream
-from flask import Blueprint, render_template, request, session, redirect, url_for, abort
-from models import Organization, Announcement, PageView
-=======
-from flask import Blueprint, render_template, request, session, redirect, url_for, flash
-from models import Organization, Announcement, PageView, OrgMembership
->>>>>>> Stashed changes
-from extensions import db
-from sqlalchemy import desc, or_
+from flask          import Blueprint, render_template, request, session, redirect, url_for, flash, abort
+from models         import Organization, Announcement, PageView, OrgMembership
+from extensions     import db
+from sqlalchemy     import desc, or_
 
 home_bp = Blueprint("home", __name__)
 
@@ -37,24 +32,13 @@ def index():
             or_(
                 Announcement.title.ilike(f"%{search_query}%"),
                 Announcement.content.ilike(f"%{search_query}%"),
-<<<<<<< Updated upstream
                 Organization.name.ilike(f"%{search_query}%"),
             )
         )
 
-    # Apply Category Filter
     if category_filter and category_filter in Organization.VALID_CATEGORIES:
         orgs_query = orgs_query.filter(Organization.category == category_filter)
         announcements_query = announcements_query.filter(Organization.category == category_filter)
-=======
-                Announcement.organization.has(Organization.name.ilike(f"%{search_query}%"))
-            )
-        )
-
-    if category_filter and category_filter in ['curricular', 'extra-curricular', 'department']:
-        orgs_query = orgs_query.filter_by(category=category_filter)
-        announcements_query = announcements_query.join(Organization).filter(Organization.category == category_filter)
->>>>>>> Stashed changes
 
     recent_announcements = announcements_query.order_by(desc(Announcement.created_at)).limit(10).all()
     filtered_orgs = orgs_query.all()
@@ -95,11 +79,20 @@ def public_org_page(slug):
     merch_search = request.args.get("merch_search", "").strip()
     
     if merch_search:
-        filtered_products = [p for p in org.products if merch_search.lower() in p.name.lower() or (p.description and merch_search.lower() in p.description.lower())]
+        filtered_products = [
+            p for p in org.products 
+            if merch_search.lower() in p.name.lower() or (p.description and merch_search.lower() in p.description.lower())
+        ]
     else:
         filtered_products = org.products
 
-<<<<<<< Updated upstream
+    membership = None
+    if session.get("user_id"):
+        membership = OrgMembership.query.filter_by(
+            user_id=session["user_id"],
+            org_id=org.id
+        ).first()
+
     if org.is_approved:
         try:
             new_view = PageView(org_id=org.id)
@@ -108,22 +101,6 @@ def public_org_page(slug):
         except Exception as e:
             db.session.rollback()
             print(f"Failed to save PageView: {e}")
-=======
-    membership = None
-    if session.get("user_id"):
-        membership = OrgMembership.query.filter_by(
-            user_id=session["user_id"],
-            org_id=org.id
-        ).first()
-
-    try:
-        new_view = PageView(org_id=org.id)
-        db.session.add(new_view)
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        print(f"Failed to save PageView: {e}")
->>>>>>> Stashed changes
     
     approved_announcements = sorted(
         [a for a in org.announcements if a.is_approved],
@@ -136,11 +113,7 @@ def public_org_page(slug):
         org=org, 
         org_links=org_links, 
         products=filtered_products, 
-<<<<<<< Updated upstream
         announcements=approved_announcements,
-        merch_search=merch_search
-    )
-=======
         merch_search=merch_search,
         membership=membership
     )
@@ -152,6 +125,9 @@ def join_org(org_id):
         return redirect(url_for("auth.login"))
 
     org = Organization.query.get_or_404(org_id)
+
+    if not org.is_approved:
+        abort(404)
 
     if session.get("role") != "student":
         flash("Only student accounts can join organizations.")
@@ -180,4 +156,3 @@ def join_org(org_id):
     db.session.commit()
     flash(f"Application sent to {org.name}!")
     return redirect(url_for("home.public_org_page", slug=org.slug))
->>>>>>> Stashed changes
