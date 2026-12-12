@@ -27,7 +27,6 @@
             {% endif %}
         </a>
         <a href="{{ url_for('dashboard.events') }}" class="{% if request.endpoint == 'dashboard.events' %}active{% endif %}">Events</a>
-        <a href="{{ url_for('dashboard.merch') }}" class="{% if 'merch' in request.endpoint %}active{% endif %}">Merch Store</a>
         
         {% if org.category == 'extra-curricular' %}
             <a href="{{ url_for('dashboard.members') }}" class="{% if request.endpoint == 'dashboard.members' %}active{% endif %}">
