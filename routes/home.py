@@ -1,8 +1,8 @@
 import json
-from flask          import Blueprint, render_template, request, session, redirect, url_for, flash, abort-
-from models         import Organization, Announcement, PageView, OrgMembership, Event-
-from extensions     import db-
-from sqlalchemy     import desc, or_  -  
+from flask          import Blueprint, render_template, request, session, redirect, url_for, flash, abort
+from models         import Organization, Announcement, PageView, OrgMembership, Event
+from extensions     import db
+from sqlalchemy     import desc, or_
 from datetime       import datetime, timedelta, timezone
 
 home_bp = Blueprint("home", __name__)
