@@ -1,8 +1,8 @@
 import json
-from flask          import Blueprint, render_template, request, session, redirect, url_for, flash, abort
-from models         import Organization, Announcement, PageView, OrgMembership, Event
-from extensions     import db
-from sqlalchemy     import desc, or_    
+from flask          import Blueprint, render_template, request, session, redirect, url_for, flash, abort-
+from models         import Organization, Announcement, PageView, OrgMembership, Event-
+from extensions     import db-
+from sqlalchemy     import desc, or_  -  
 from datetime       import datetime, timedelta, timezone
 
 home_bp = Blueprint("home", __name__)
@@ -122,7 +122,7 @@ def public_org_page(slug):
     is_owner = session.get("role") == "org_admin" and session.get("user_id") == org.user_id
     if not org.is_approved and not (is_moderator or is_owner):
         abort(404)
-    
+
     org_links = []
     if org.links:
         try:
@@ -131,12 +131,9 @@ def public_org_page(slug):
             pass
 
     merch_search = request.args.get("merch_search", "").strip()
-    
+
     if merch_search:
-        filtered_products = [
-            p for p in org.products 
-            if merch_search.lower() in p.name.lower() or (p.description and merch_search.lower() in p.description.lower())
-        ]
+        filtered_products = [p for p in org.products if merch_search.lower() in p.name.lower() or (p.description and merch_search.lower() in p.description.lower())]
     else:
         filtered_products = org.products
 
@@ -155,7 +152,7 @@ def public_org_page(slug):
         except Exception as e:
             db.session.rollback()
             print(f"Failed to save PageView: {e}")
-    
+
     approved_announcements = sorted(
         [a for a in org.announcements if a.is_approved],
         key=lambda x: x.created_at,
@@ -163,10 +160,10 @@ def public_org_page(slug):
     )
 
     return render_template(
-        "org_page.html", 
-        org=org, 
-        org_links=org_links, 
-        products=filtered_products, 
+        "org_page.html",
+        org=org,
+        org_links=org_links,
+        products=filtered_products,
         announcements=approved_announcements,
         merch_search=merch_search,
         membership=membership
@@ -179,7 +176,6 @@ def join_org(org_id):
         return redirect(url_for("auth.login"))
 
     org = Organization.query.get_or_404(org_id)
-
     if not org.is_approved:
         abort(404)
 

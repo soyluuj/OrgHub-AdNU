@@ -12,7 +12,7 @@
             🔔 New Membership Request{{ 's' if pending_members|length > 1 else '' }} ({{ pending_members|length }})
         </strong>
         <p style="margin: 0; color: #78350f; font-size: 14px;">
-            <strong>{{ pending_members | map(attribute='user.full_name') | join(', ') }}</strong> 
+            <strong>{{ pending_members | map(attribute='user.full_name') | join(', ') }}</strong>
             {{ 'want' if pending_members|length > 1 else 'wants' }} to join {{ org.name }}.
         </p>
     </div>
@@ -21,9 +21,7 @@
     </a>
 </div>
 {% endif %}
- 
 
-<!-- Stats Grid -->
 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
     <div style="background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 4px solid #003366;">
         <h3 style="margin: 0; color: #666; font-size: 14px; text-transform: uppercase;">Page Views</h3>

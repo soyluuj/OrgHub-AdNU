@@ -32,11 +32,14 @@ def view_cart():
 @orders_bp.route("/cart/add/<int:product_id>", methods=["POST"])
 @login_required
 def add_to_cart(product_id):
-    if session.get("role") == "org_admin":
-        flash("Org admins cannot place student merch orders.")
+    if session.get("role") in ("org_admin", "moderator"):
+        flash("Only student accounts can place merch orders.")
         return redirect(request.referrer or url_for("home.index"))
 
     product = Product.query.get_or_404(product_id)
+    if not product.organization or not product.organization.is_approved:
+        flash("Organization is not active or item is unavailable.")
+        return redirect(url_for("home.index"))
     quantity = int(request.form.get("quantity", 1))
 
     if quantity <= 0:

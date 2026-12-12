@@ -399,6 +399,78 @@ class OrgApprovalWorkflowTestCase(unittest.TestCase):
         self.assertIn(b"Campus Tournament 2026", self.client.get("/").data)
         self.assertIn(b"Campus Tournament 2026", self.client.get("/org/gaming-guild").data)
 
+    def test_aiven_url_normalization_and_sync_db_cli(self):
+        import os
+        from unittest.mock import patch
+        from config import _build_database_config
+
+        with patch.dict(
+            os.environ,
+            {"DATABASE_URL": "mysql://avnadmin:secret@example.aivencloud.com:11937/defaultdb?ssl-mode=REQUIRED"},
+            clear=False,
+        ):
+            uri, opts = _build_database_config()
+            self.assertEqual(uri, "mysql+pymysql://avnadmin:secret@example.aivencloud.com:11937/defaultdb")
+            self.assertIn("connect_args", opts)
+            self.assertIn("ssl", opts["connect_args"])
+
+        runner = self.app.test_cli_runner()
+        res = runner.invoke(args=["sync-db"])
+        self.assertEqual(res.exit_code, 0)
+        self.assertIn("Database schema is up to date.", res.output)
+
+    def test_cart_and_membership_integration_with_org_approval(self):
+        ok, mod = AuthService.create_moderator("Mod", "cartmod@adnu.edu.ph", "modpass")
+        self.assertTrue(ok)
+        AuthService.register("Org Admin", "club@gbox.adnu.edu.ph", "orgpass", "org_admin")
+        AuthService.register("Student", "buyer@gbox.adnu.edu.ph", "studpass", "student")
+
+        org_user = User.query.filter_by(email="club@gbox.adnu.edu.ph").first()
+        org = Organization(
+            user_id=org_user.user_id,
+            name="Music Club",
+            slug="music-club",
+            category="extra-curricular",
+            status=Organization.STATUS_PENDING,
+        )
+        db.session.add(org)
+        db.session.flush()
+        prod = Product(org_id=org.id, name="Club Shirt", description="Black tee", price=350.00, stock=5)
+        db.session.add(prod)
+        db.session.commit()
+
+        self._login("buyer@gbox.adnu.edu.ph", "studpass")
+        join_pending = self.client.post(f"/org/{org.id}/join", follow_redirects=False)
+        self.assertEqual(join_pending.status_code, 404)
+
+        cart_pending = self.client.post(
+            f"/orders/cart/add/{prod.id}",
+            data={"quantity": 2},
+            follow_redirects=True,
+        )
+        self.assertEqual(cart_pending.status_code, 200)
+        self.assertIn(b"Organization is not active", cart_pending.data)
+
+        org.status = Organization.STATUS_APPROVED
+        org.reviewed_by = mod.user_id
+        db.session.commit()
+
+        join_approved = self.client.post(f"/org/{org.id}/join", follow_redirects=True)
+        self.assertEqual(join_approved.status_code, 200)
+        self.assertIn(b"Application sent to Music Club!", join_approved.data)
+
+        add_ok = self.client.post(
+            f"/orders/cart/add/{prod.id}",
+            data={"quantity": 2},
+            follow_redirects=True,
+        )
+        self.assertEqual(add_ok.status_code, 200)
+        checkout_ok = self.client.post("/orders/cart/checkout", follow_redirects=True)
+        self.assertEqual(checkout_ok.status_code, 200)
+        self.assertIn(b"All orders placed successfully!", checkout_ok.data)
+        db.session.refresh(prod)
+        self.assertEqual(prod.stock, 3)
+
 
 if __name__ == "__main__":
     unittest.main()

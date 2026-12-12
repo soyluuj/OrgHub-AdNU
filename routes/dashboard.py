@@ -236,16 +236,19 @@ def edit_merch(product_id):
 def orders():
     user = User.query.get(session["user_id"])
     
+    # Safety check in case the org profile isn't set up yet
     if not user.organization:
         return redirect(url_for('dashboard.setup_org'))
         
     current_org_id = user.organization.id
     
+    # Active orders (anything not completed)
     active_orders = Order.query.filter(
         Order.org_id == current_org_id, 
         Order.status != 'Completed'
     ).order_by(Order.created_at.desc()).all()
     
+    # Completed orders (History)
     completed_orders = Order.query.filter(
         Order.org_id == current_org_id, 
         Order.status == 'Completed'
@@ -281,9 +284,6 @@ def delete_merch(product_id):
 @approved_org_required
 def members():
     user = User.query.get(session["user_id"])
-    if not user.organization:
-        return redirect(url_for('dashboard.setup_org'))
-
     org = user.organization
     pending_members = OrgMembership.query.filter_by(org_id=org.id, status='pending').order_by(OrgMembership.joined_at.desc()).all()
     approved_members = OrgMembership.query.filter_by(org_id=org.id, status='approved').order_by(OrgMembership.joined_at.desc()).all()

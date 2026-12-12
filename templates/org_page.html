@@ -109,7 +109,7 @@
         
         {% if session.get('role') == 'org_admin' and session.get('user_id') == org.user_id %}
             <a href="{{ url_for('dashboard.settings') }}" class="btn">Edit Page</a>
-        {% elif org.category == 'extra-curricular' %}
+        {% elif org.category == 'extra-curricular' and org.is_approved %}
             {% if not session.get('user_id') %}
                 <a href="{{ url_for('auth.login') }}" class="btn">Log in to Join</a>
             {% elif session.get('role') == 'student' %}
@@ -241,7 +241,6 @@
         <p id="merchModalDesc" style="color: #444; line-height: 1.6; white-space: pre-wrap; word-break: break-word;"></p>
         <p id="merchModalStock" style="font-weight: bold; color: #c0392b;"></p>
         
-        <!-- CHECKOUT FORM -->
         <form id="checkoutForm" method="POST" style="margin-top: 15px;">
             <div style="margin-bottom: 12px;">
                 <label for="merchModalQty" style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; color: #333;">Quantity (Bulk Orders Supported):</label>
