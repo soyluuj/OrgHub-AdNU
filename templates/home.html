@@ -140,7 +140,7 @@
 
     <!-- RIGHT: UPCOMING EVENTS -->
     <div>
-        <h2 style="color: var(--primary-blue); font-size: 22px; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px;">Upcoming Events</h2>
+        <h2 style="color: var(--primary-blue); font-size: 22px; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px;">Events Happening Now</h2>
         <div class="events-column">
             {% if upcoming_events %}
                 {% for ev in upcoming_events %}
@@ -159,7 +159,7 @@
                     </div>
                 {% endfor %}
             {% else %}
-                <p style="color: var(--text-light); text-align: center; padding: 20px;">No upcoming events scheduled.</p>
+                <p style="color: var(--text-light); text-align: center; padding: 20px;">No events are happening right now scheduled.</p>
             {% endif %}
             
             <!-- Button to scroll down to calendar -->
