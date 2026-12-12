@@ -151,65 +151,60 @@
         {% endif %}
     </div>
 
-            <!-- CURRENT & UPCOMING EVENTS -->
-<div style="background: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-top: 20px;">
-    <h2 style="margin: 0 0 15px 0; color: #003366; font-size: 20px;">Current & Upcoming Events</h2>
-
-    {% if current_events or upcoming_events %}
-        <div style="display: flex; flex-direction: column; gap: 15px;">
-            
-            <!-- Happening Now -->
-            {% for ev in current_events %}
-            <div style="border: 1px solid #fecaca; border-left: 4px solid #dc2626; background: #fffafa; padding: 15px; border-radius: 6px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <strong style="color: #003366; font-size: 16px;">{{ ev.title }}</strong>
-                    <span style="background: #fee2e2; color: #dc2626; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;">HAPPENING NOW</span>
-                </div>
-                {% if ev.description %}
-                    <p style="margin: 0 0 8px 0; color: #555; font-size: 14px;">{{ ev.description }}</p>
-                {% endif %}
-                <div style="font-size: 13px; color: #666;">
-                    <span><strong>Venue:</strong> {{ ev.location or 'TBA' }}</span> &bull;
-                    <span><strong>Ends:</strong> {{ ev.end_datetime.strftime('%b %d, %Y %I:%M %p') }}</span>
-                </div>
-            </div>
-            {% endfor %}
-
-            <!-- Upcoming Events -->
-            {% for ev in upcoming_events %}
-            <div style="border: 1px solid #e5e7eb; border-left: 4px solid #003366; background: #f9fafb; padding: 15px; border-radius: 6px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <strong style="color: #003366; font-size: 16px;">{{ ev.title }}</strong>
-                    <span style="background: #e0e7ff; color: #003366; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;">UPCOMING</span>
-                </div>
-                {% if ev.description %}
-                    <p style="margin: 0 0 8px 0; color: #555; font-size: 14px;">{{ ev.description }}</p>
-                {% endif %}
-                <div style="font-size: 13px; color: #666;">
-                    <span><strong>Venue:</strong> {{ ev.location or 'TBA' }}</span> &bull;
-                    <span><strong>Schedule:</strong> {{ ev.start_datetime.strftime('%b %d, %Y %I:%M %p') }} – {{ ev.end_datetime.strftime('%b %d, %Y %I:%M %p') }}</span>
-                </div>
-            </div>
-            {% endfor %}
-
-        </div>
-    {% else %}
-        <p style="color: #888; font-size: 14px; margin: 0;">No current or upcoming events scheduled.</p>
-    {% endif %}
-</div>    
-
-
+    <!-- RIGHT COLUMN -->
     <div>
+        <!-- 1. CURRENT & UPCOMING EVENTS -->
+        <div class="card">
+            <h3>Current & Upcoming Events</h3>
+
+            {% if current_events or upcoming_events %}
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    {% for ev in current_events %}
+                    <div style="border: 1px solid #fecaca; border-left: 4px solid #dc2626; background: #fffafa; padding: 15px; border-radius: 6px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <strong style="color: #003366; font-size: 16px;">{{ ev.title }}</strong>
+                            <span style="background: #fee2e2; color: #dc2626; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;">HAPPENING NOW</span>
+                        </div>
+                        {% if ev.description %}
+                            <p style="margin: 0 0 8px 0; color: #555; font-size: 14px;">{{ ev.description }}</p>
+                        {% endif %}
+                        <div style="font-size: 13px; color: #666;">
+                            <span><strong>Venue:</strong> {{ ev.location or 'TBA' }}</span> &bull;
+                            <span><strong>Ends:</strong> {{ ev.end_datetime.strftime('%b %d, %Y %I:%M %p') }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    {% for ev in upcoming_events %}
+                    <div style="border: 1px solid #e5e7eb; border-left: 4px solid #003366; background: #f9fafb; padding: 15px; border-radius: 6px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <strong style="color: #003366; font-size: 16px;">{{ ev.title }}</strong>
+                            <span style="background: #e0e7ff; color: #003366; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;">UPCOMING</span>
+                        </div>
+                        {% if ev.description %}
+                            <p style="margin: 0 0 8px 0; color: #555; font-size: 14px;">{{ ev.description }}</p>
+                        {% endif %}
+                        <div style="font-size: 13px; color: #666;">
+                            <span><strong>Venue:</strong> {{ ev.location or 'TBA' }}</span> &bull;
+                            <span><strong>Schedule:</strong> {{ ev.start_datetime.strftime('%b %d, %Y %I:%M %p') }} – {{ ev.end_datetime.strftime('%b %d, %Y %I:%M %p') }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: #888; font-size: 14px; margin: 0;">No current or upcoming events scheduled.</p>
+            {% endif %}
+        </div>
+
+        <!-- 2. MERCH STORE -->
         <div class="card">
             <div class="merch-header-container">
                 <h3>Merch Store</h3>
-                
-                <form method="GET" action="{{ url_for('home.public_org_page', slug=org.slug) }}" style="display: flex; gap: 5px; align-items: center;">
-                    <input type="text" name="merch_search" value="{{ merch_search }}" placeholder="Search merch..." style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; width: 180px;">
-                    <button type="submit" style="padding: 8px 15px; background: #003366; color: white; border: none; border-radius: 4px; cursor: pointer; width: auto; font-weight: bold;">Search</button>
-                    
+                <form action="{{ url_for('home.public_org_page', slug=org.slug) }}" method="GET" style="display: flex; gap: 8px; margin: 0;">
+                    <input type="text" name="merch_search" value="{{ merch_search }}" placeholder="Search merch..." style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;">
+                    <button type="submit" class="btn btn-primary" style="padding: 8px 14px; font-size: 14px;">Search</button>
                     {% if merch_search %}
-                        <a href="{{ url_for('home.public_org_page', slug=org.slug) }}" style="padding: 8px 12px; color: #dc3545; text-decoration: none; font-weight: bold; font-size: 14px;">Clear</a>
+                        <a href="{{ url_for('home.public_org_page', slug=org.slug) }}" class="btn" style="padding: 8px 12px; font-size: 14px;">Clear</a>
                     {% endif %}
                 </form>
             </div>
@@ -217,69 +212,69 @@
             {% if products %}
                 <div class="merch-grid">
                     {% for product in products %}
-                        <div class="merch-card" 
-                             data-id="{{ product.id }}"
-                             data-name="{{ product.name }}"
-                             data-price="₱{{ '%.2f'|format(product.price) }}"
-                             data-desc="{{ product.description or '' }}"
-                             data-stock="{{ product.stock }}"
-                            data-image="{{ product.image_url if product.image_url and product.image_url.startswith('http') else (url_for('static', filename=product.image_url) if product.image_url else '') }}"                             onclick="handleMerchClick(this)">
-                            
-                            {% if product.stock == 0 %}
-                                <div class="sold-out-overlay"><span>Sold Out</span></div>
-                            {% endif %}
-
-                           {% if product.image_url %}
-                                <img src="{{ product.image_url if product.image_url.startswith('http') else url_for('static', filename=product.image_url) }}" class="merch-img {% if product.stock == 0 %}merch-img-sold-out{% endif %}">
-                            {% else %}
-                                <div class="merch-img" style="display: flex; align-items: center; justify-content: center;">No Image</div>
-                            {% endif %}
-                            <div class="merch-info">
-                                <h4>{{ product.name }}</h4>
-                                <p class="merch-price">₱{{ "%.2f"|format(product.price) }}</p>
-                            </div>
+                    <div class="merch-card"
+                         data-id="{{ product.id }}"
+                         data-name="{{ product.name }}"
+                         data-price="₱{{ '%.2f'|format(product.price) }}"
+                         data-desc="{{ product.description or '' }}"
+                         data-stock="{{ product.stock }}"
+                         data-image="{{ product.image_url if product.image_url and product.image_url.startswith('http') else (url_for('static', filename=product.image_url) if product.image_url else '') }}"
+                         onclick="handleMerchClick(this)">
+                        {% if product.stock == 0 %}
+                            <div class="sold-out-overlay"><span>Sold Out</span></div>
+                        {% endif %}
+                        {% if product.image_url %}
+                            <img src="{{ product.image_url if product.image_url.startswith('http') else url_for('static', filename=product.image_url) }}" class="merch-img {{ 'merch-img-sold-out' if product.stock == 0 else '' }}">
+                        {% else %}
+                            <div class="merch-img" style="display: flex; align-items: center; justify-content: center; color: #ccc;">No Image</div>
+                        {% endif %}
+                        <div class="merch-info">
+                            <h4>{{ product.name }}</h4>
+                            <p class="merch-price">₱{{ "%.2f"|format(product.price) }}</p>
                         </div>
+                    </div>
                     {% endfor %}
                 </div>
             {% else %}
-                <p style="color: #888;">No merch found matching your search.</p>
+                <p style="color: #888; font-size: 14px; margin: 0;">No merch found matching your search.</p>
             {% endif %}
         </div>
 
+        <!-- 3. ANNOUNCEMENTS -->
         <div class="card">
             <h3>Announcements</h3>
             {% set visible_announcements = announcements if announcements is defined else (org.announcements|selectattr('is_approved')|sort(attribute='created_at', reverse=true)|list) %}
             {% if visible_announcements %}
                 <div class="announcement-list">
                     {% for post in visible_announcements %}
-                        <div class="news-item" 
-                             data-title="{{ post.title }}"
-                             data-date="{{ post.created_at.strftime('%B %d, %Y') }}"
-                             data-content="{{ post.content }}"
-                             data-image="{{ post.image_url if post.image_url and post.image_url.startswith('http') else (url_for('static', filename=post.image_url) if post.image_url else '') }}"                             onclick="handleAnnouncementClick(this)">
-                            <div class="news-text">
-                                <div class="news-header-container">
-                                    <span class="news-org">{{ org.name }}</span>
-                                    <div class="news-line"></div>
-                                </div>
-                                <h4 class="news-title">{{ post.title }}</h4>
-                                <small class="news-date">{{ post.created_at.strftime('%B %d, %Y') }}</small>
-                                <p class="news-desc">{{ post.content }}</p>
+                    <div class="news-item"
+                         data-title="{{ post.title }}"
+                         data-date="{{ post.created_at.strftime('%B %d, %Y') }}"
+                         data-content="{{ post.content }}"
+                         data-image="{{ post.image_url if post.image_url and post.image_url.startswith('http') else (url_for('static', filename=post.image_url) if post.image_url else '') }}"
+                         onclick="handleAnnouncementClick(this)">
+                        <div class="news-text">
+                            <div class="news-header-container">
+                                <span class="news-org">{{ org.name }}</span>
+                                <div class="news-line"></div>
                             </div>
-                            
-                            {% if post.image_url %}
-                                <img src="{{ post.image_url if post.image_url.startswith('http') else url_for('static', filename=post.image_url) }}" class="news-image">
-                            {% endif %}
+                            <h4 class="news-title">{{ post.title }}</h4>
+                            <p class="news-desc">{{ post.content }}</p>
+                            <span class="news-date">{{ post.created_at.strftime('%B %d, %Y') }}</span>
                         </div>
+                        {% if post.image_url %}
+                            <img src="{{ post.image_url if post.image_url.startswith('http') else url_for('static', filename=post.image_url) }}" class="news-image">
+                        {% endif %}
+                    </div>
                     {% endfor %}
                 </div>
             {% else %}
-                <p style="color: #888;">No announcements yet.</p>
+                <p style="color: #888; font-size: 14px; margin: 0;">No announcements yet.</p>
             {% endif %}
-
         </div>
     </div>
 </div>
+
 
 <div id="merchModal" class="modal-overlay">
     <div class="modal-content">
