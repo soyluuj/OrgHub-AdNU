@@ -122,6 +122,14 @@ def public_org_page(slug):
     is_owner = session.get("role") == "org_admin" and session.get("user_id") == org.user_id
     if not org.is_approved and not (is_moderator or is_owner):
         abort(404)
+    
+    manila_tz = timezone(timedelta(hours=8))
+    now = datetime.now(manila_tz).replace(tzinfo=None)
+
+    sorted_events = sorted(org.events, key=lambda e: e.start_datetime)
+    current_events = [e for e in sorted_events if e.start_datetime <= now <= e.end_datetime]
+    upcoming_events = [e for e in sorted_events if e.start_datetime > now]
+
 
     org_links = []
     if org.links:
@@ -166,7 +174,9 @@ def public_org_page(slug):
         products=filtered_products,
         announcements=approved_announcements,
         merch_search=merch_search,
-        membership=membership
+        membership=membership,
+        current_events=current_events,
+        upcoming_events=upcoming_events
     )
 
 @home_bp.route("/org/<int:org_id>/join", methods=["POST"])
