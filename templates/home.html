@@ -140,7 +140,7 @@
 
     <!-- RIGHT: UPCOMING EVENTS -->
     <div>
-        <h2 style="color: var(--primary-blue); font-size: 22px; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px;">Events Happening Now</h2>
+        <h2 style="color: var(--primary-blue); font-size: 22px; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px;">Current & Upcoming Events</h2>
         <div class="events-column">
             {% if upcoming_events %}
                 {% for ev in upcoming_events %}
@@ -150,7 +150,12 @@
                             <div class="event-date-month">{{ ev.start_datetime.strftime('%b') }}</div>
                         </div>
                         <div class="event-details">
-                            <h4>{{ ev.title }}</h4>
+                            <h4>
+                                {{ ev.title }}
+                                {% if ev.start_datetime <= now <= ev.end_datetime %}
+                                    <span style="background: #fee2e2; color: #dc2626; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; margin-left: 6px; vertical-align: middle;">LIVE</span>
+                                {% endif %}
+                            </h4>
                             <p>
                                 🕒 {{ ev.start_datetime.strftime('%I:%M %p') }} - {{ ev.end_datetime.strftime('%I:%M %p') }}<br>
                                 📍 {{ ev.location or 'TBA' }}
@@ -159,7 +164,7 @@
                     </div>
                 {% endfor %}
             {% else %}
-                <p style="color: var(--text-light); text-align: center; padding: 20px;">No events are happening right now scheduled.</p>
+                <p style="color: var(--text-light); text-align: center; padding: 20px;">No current or upcoming events scheduled.</p>
             {% endif %}
             
             <!-- Button to scroll down to calendar -->

@@ -74,11 +74,8 @@ def index():
         events_query = events_query.filter(Organization.category == category_filter)
 
     all_events = events_query.order_by(Event.start_datetime.asc()).all()
-    today_events = [
-        e for e in all_events 
-        if e.start_datetime <= today_end and e.end_datetime >= today_start
-    ]
-
+    upcoming_events = [e for e in all_events if e.end_datetime >= now][:5]
+    
     category_colors = {
         "curricular": "#003366",
         "extra-curricular": "#e67e22",
@@ -107,7 +104,7 @@ def index():
         "home.html",
         recent_announcements=recent_announcements,
         categorized_orgs=categorized_orgs,
-        today_events=today_events,
+        upcoming_events=upcoming_events,
         now=now,
         calendar_events=calendar_events,
         search_query=search_query,
