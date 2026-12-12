@@ -151,6 +151,53 @@
         {% endif %}
     </div>
 
+            <!-- CURRENT & UPCOMING EVENTS -->
+<div style="background: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-top: 20px;">
+    <h2 style="margin: 0 0 15px 0; color: #003366; font-size: 20px;">Current & Upcoming Events</h2>
+
+    {% if current_events or upcoming_events %}
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            
+            <!-- Happening Now -->
+            {% for ev in current_events %}
+            <div style="border: 1px solid #fecaca; border-left: 4px solid #dc2626; background: #fffafa; padding: 15px; border-radius: 6px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <strong style="color: #003366; font-size: 16px;">{{ ev.title }}</strong>
+                    <span style="background: #fee2e2; color: #dc2626; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;">HAPPENING NOW</span>
+                </div>
+                {% if ev.description %}
+                    <p style="margin: 0 0 8px 0; color: #555; font-size: 14px;">{{ ev.description }}</p>
+                {% endif %}
+                <div style="font-size: 13px; color: #666;">
+                    <span><strong>Venue:</strong> {{ ev.location or 'TBA' }}</span> &bull;
+                    <span><strong>Ends:</strong> {{ ev.end_datetime.strftime('%b %d, %Y %I:%M %p') }}</span>
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- Upcoming Events -->
+            {% for ev in upcoming_events %}
+            <div style="border: 1px solid #e5e7eb; border-left: 4px solid #003366; background: #f9fafb; padding: 15px; border-radius: 6px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <strong style="color: #003366; font-size: 16px;">{{ ev.title }}</strong>
+                    <span style="background: #e0e7ff; color: #003366; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;">UPCOMING</span>
+                </div>
+                {% if ev.description %}
+                    <p style="margin: 0 0 8px 0; color: #555; font-size: 14px;">{{ ev.description }}</p>
+                {% endif %}
+                <div style="font-size: 13px; color: #666;">
+                    <span><strong>Venue:</strong> {{ ev.location or 'TBA' }}</span> &bull;
+                    <span><strong>Schedule:</strong> {{ ev.start_datetime.strftime('%b %d, %Y %I:%M %p') }} – {{ ev.end_datetime.strftime('%b %d, %Y %I:%M %p') }}</span>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    {% else %}
+        <p style="color: #888; font-size: 14px; margin: 0;">No current or upcoming events scheduled.</p>
+    {% endif %}
+</div>    
+
     <div>
         <div class="card">
             <div class="merch-header-container">
@@ -228,53 +275,6 @@
             {% else %}
                 <p style="color: #888;">No announcements yet.</p>
             {% endif %}
-
-            <!-- CURRENT & UPCOMING EVENTS -->
-<div style="background: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-top: 20px;">
-    <h2 style="margin: 0 0 15px 0; color: #003366; font-size: 20px;">Current & Upcoming Events</h2>
-
-    {% if current_events or upcoming_events %}
-        <div style="display: flex; flex-direction: column; gap: 15px;">
-            
-            <!-- Happening Now -->
-            {% for ev in current_events %}
-            <div style="border: 1px solid #fecaca; border-left: 4px solid #dc2626; background: #fffafa; padding: 15px; border-radius: 6px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <strong style="color: #003366; font-size: 16px;">{{ ev.title }}</strong>
-                    <span style="background: #fee2e2; color: #dc2626; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;">HAPPENING NOW</span>
-                </div>
-                {% if ev.description %}
-                    <p style="margin: 0 0 8px 0; color: #555; font-size: 14px;">{{ ev.description }}</p>
-                {% endif %}
-                <div style="font-size: 13px; color: #666;">
-                    <span><strong>Venue:</strong> {{ ev.location or 'TBA' }}</span> &bull;
-                    <span><strong>Ends:</strong> {{ ev.end_datetime.strftime('%b %d, %Y %I:%M %p') }}</span>
-                </div>
-            </div>
-            {% endfor %}
-
-            <!-- Upcoming Events -->
-            {% for ev in upcoming_events %}
-            <div style="border: 1px solid #e5e7eb; border-left: 4px solid #003366; background: #f9fafb; padding: 15px; border-radius: 6px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <strong style="color: #003366; font-size: 16px;">{{ ev.title }}</strong>
-                    <span style="background: #e0e7ff; color: #003366; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;">UPCOMING</span>
-                </div>
-                {% if ev.description %}
-                    <p style="margin: 0 0 8px 0; color: #555; font-size: 14px;">{{ ev.description }}</p>
-                {% endif %}
-                <div style="font-size: 13px; color: #666;">
-                    <span><strong>Venue:</strong> {{ ev.location or 'TBA' }}</span> &bull;
-                    <span><strong>Schedule:</strong> {{ ev.start_datetime.strftime('%b %d, %Y %I:%M %p') }} – {{ ev.end_datetime.strftime('%b %d, %Y %I:%M %p') }}</span>
-                </div>
-            </div>
-            {% endfor %}
-
-        </div>
-    {% else %}
-        <p style="color: #888; font-size: 14px; margin: 0;">No current or upcoming events scheduled.</p>
-    {% endif %}
-</div>
 
         </div>
     </div>
